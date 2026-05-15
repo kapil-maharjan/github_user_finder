@@ -1,0 +1,15 @@
+{
+  "javascript.suggest.enabled": false,
+  "editor.wordBasedSuggestions": "off",
+  "editor.suggest.showWords": false,
+  "[javascript]": {
+    "editor.quickSuggestions": {
+      "comments": "off",
+      "strings": "off",
+      "other": "off"
+    },
+    "editor.suggestOnTriggerCharacters": true,
+    "editor.wordBasedSuggestions": "off",
+    "editor.suggest.showWords": false
+  }
+}

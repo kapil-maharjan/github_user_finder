@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>GitHub User Finder</title>
+</head>
+<body>
+    <h2>GitHub User Finder</h2>
+
+    <form>
+        <div>
+          <label for="username">GitHub Username</label>
+          <input type="text" id="username" placeholder="Enter GitHub username" required>
+        </div>
+
+        <div>
+          <label for="email">Email</label>
+          <input type="email" id="email" placeholder="Enter related email" required>
+        <small class="error" id="emailError"></small>
+        </div>
+
+        <button id="search-btn">Search</button>
+    </form>
+
+    <!-- show search result here -->
+    <div id="profile-card" class="profile-card">
+        <div class="profile-header">
+            <img id="avatar" class="avatar" src="" alt="avatar" hidden>
+            <div>
+                <h3 id="name" style="margin:0;"></h3>
+                <p id="bio" style="margin:5px 0; color:#586069;"></p>
+            </div>
+        </div>
+        <p id="followers" style="margin: 10px 0 5px 0;"></p>
+        <p id="repos" style="margin: 0;"></p>
+    </div>
+
+    <script src="fetch-api.js"></script>
+</body>
+</html>
