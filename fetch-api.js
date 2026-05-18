@@ -5,10 +5,23 @@ const emailRegEx = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 const searchBtn = document.querySelector("#search-btn");
 
 
+// prevent webpage data from visually removed after save file to json
+
+document.addEventListener("DOMContentLoaded", () => {
+    const saveCardData = localStorage.getItem("latestSearchCard");
+    if(saveCardData){
+        const data = JSON.parse(saveCardData);
+        displayData(data);
+    }
+});
+
 //addEventlistener to set valid-border class to username input
 usernameInput.addEventListener("input", () => {
     if(usernameInput.value.length > 0){
         usernameInput.classList.add("valid-border");
+        usernameInput.classList.remove("error-border");
+    } else {
+        usernameInput.classList.remove("valid-border");
     }
 });
 
@@ -76,6 +89,9 @@ async function fetchGitHubData(username) {
             bio: data.bio || "No bio data"
         };
 
+        //save search data to local storage
+        localStorage.setItem("latestSearchCard", JSON.stringify(getData));
+
         displayData(getData); //show data
         saveToComputerFile(getData); // save into history.json file
 
@@ -96,20 +112,59 @@ function displayData(data) {
     document.querySelector("#repos").textContent = `📦 Public repos: ${data.repos}`;
 }
 
-// async function for send data and save into history file
+// create an empty array 
+let searchHistory = [];
+
+// keep file track
+let fileHandle = null;
+
+// async function for send data and save into history.json file
 
 async function saveToComputerFile(newData) {
-    try {
-        await fetch("/api/save-history", {
-            method: "POST",
-            headers: { "Content-Type": "application/json"},
-            body: JSON.stringify(newData)
+    // use FSA api to read and write directly to files
+try {
+    // ask user to select file location
+    if(!fileHandle){
+        [fileHandle] = await window.showOpenFilePicker({
+             types: [{
+                description: "JSON History File",
+                accept: { "application/json": [".json"]}
+            }],
+            multiple: false
         });
-    } catch {
-        // in case arror
-        alert("Error saving to server file.");
+    }
+
+    // read existing contents first for the chosen file
+    try{
+    const file = await fileHandle.getFile();
+        if(file.size > 0){
+            const text = await file.text();
+            const parseData = JSON.parse(text);
+
+            // make sure history is an array form
+            if(Array.isArray(parseData)){
+                searchHistory = parseData;
+            }
+        }
+    } catch(error){
+             console.log("File is empty or not. Check memory array.");
+        }
+
+        // save updated data but only 5 history
+    searchHistory.unshift(newData);
+    searchHistory = searchHistory.slice(0 , 5);
+        
+
+        // convert to JSON string and save
+        const writable = await fileHandle.createWritable();
+        await writable.write(JSON.stringify(searchHistory, null, 4));
+        await writable.close();
+
+        console.log("Successfully save data as json file:", searchHistory);
+
+    } catch(err) {
+        console.error("Something went wrong", err);
     }
 }
-
 
 
